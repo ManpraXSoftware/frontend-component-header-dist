@@ -16,6 +16,16 @@ import FocusTrap from 'focus-trap-react';
 class Header extends Component {
   constructor(props) {
     super(props);
+    // a4i stores the selected language in localStorage, not in the 'lang' cookie
+    _defineProperty(this, "getMxLang", () => {
+      const isA4i = [].concat(getConfig().MX_TRANSLATION_PROVIDER)[0] === 'a4i';
+      return isA4i && localStorage.getItem('translationSdk.lang') || Cookies.get('lang', {
+        domain: getConfig().SITE_DOMAIN[0],
+        path: '/',
+        secure: false,
+        sameSite: 'Lax'
+      }) || 'en';
+    });
     _defineProperty(this, "handleBfcacheRestore", event => {
       if (event.persisted) {
         const edxloggedin = document.cookie.split(';').find(c => c.trim().startsWith('edxloggedin='));
@@ -420,14 +430,15 @@ class Header extends Component {
     this.dropdownRef = /*#__PURE__*/React.createRef();
     this.nonDropdownNodes = []; // Track disabled non-dropdown nodes
     this.focusableSelector = `
-        a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), 
-        textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"], 
-        [tabindex="0"], area[href], details, summary, iframe, object, embed,
-        li[data-testid="breadcrumb-item"], li[data-testid="breadcrumb-item"] a, 
-        li[data-testid="breadcrumb-item"] button, li[data-testid="breadcrumb-item"] [tabindex],
-        div[class*="sequence-navigation-tabs-container"], div[class*="sequence-navigation-tabs d-flex flex-grow-1"]
-      `.trim(); // Focusable selector for trap
+      a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), 
+      textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"], 
+      [tabindex="0"], area[href], details, summary, iframe, object, embed,
+      li[data-testid="breadcrumb-item"], li[data-testid="breadcrumb-item"] a, 
+      li[data-testid="breadcrumb-item"] button, li[data-testid="breadcrumb-item"] [tabindex],
+      div[class*="sequence-navigation-tabs-container"], div[class*="sequence-navigation-tabs d-flex flex-grow-1"]
+    `.trim(); // Focusable selector for trap
   }
+
   componentDidMount() {
     var darkLang = [];
     const {
@@ -769,12 +780,7 @@ class Header extends Component {
       placeholder: "Search for topic of interest",
       className: "enter"
     }), /*#__PURE__*/React.createElement(AudioSearch, {
-      currentLang: Cookies.get('lang', {
-        domain: getConfig().SITE_DOMAIN[0],
-        path: '/',
-        secure: false,
-        sameSite: 'Lax'
-      }) || 'en',
+      currentLang: this.getMxLang(),
       onTextUpdate: text => this.setState({
         setText: text
       }),
