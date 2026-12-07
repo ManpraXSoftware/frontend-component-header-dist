@@ -919,7 +919,14 @@ class Header extends Component {
         e.preventDefault();
         window.location.href = getConfig().LOGOUT_URL;
       }
-    }, "Sign Out"))))));
+    }, "Sign Out"))))), getConfig().SITE_NOTICE_MESSAGE && /*#__PURE__*/React.createElement("p", {
+      className: "site-notice",
+      tabIndex: 0
+    }, /*#__PURE__*/React.createElement("strong", null, "Notice:"), " ", /*#__PURE__*/React.createElement("span", {
+      dangerouslySetInnerHTML: {
+        __html: getConfig().SITE_NOTICE_MESSAGE
+      }
+    })));
   }
 }
 _defineProperty(Header, "contextType", AppContext);
